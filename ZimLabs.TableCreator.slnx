@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Demo/Demo.csproj" />
+  <Project Path="ZimLabs.TableCreator/ZimLabs.TableCreator.csproj" />
+</Solution>
