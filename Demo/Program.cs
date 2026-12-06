@@ -1,6 +1,10 @@
 ﻿using BenchmarkDotNet.Running;
+
 using ZimLabs.TableCreator;
-using ZimLabs.TableCreator.DataObjects;
+using ZimLabs.TableCreator.Attributes;
+using ZimLabs.TableCreator.Enums;
+using ZimLabs.TableCreator.Extensions;
+using ZimLabs.TableCreator.Options;
 
 namespace Demo;
 
@@ -25,12 +29,6 @@ internal static class Program
         WrongMethodTest();
 
         CsvEncapsulateContentTest();
-
-        // Run the benchmark
-        Console.WriteLine("Benchmarks");
-        Console.WriteLine("==========");
-        Console.WriteLine();
-        BenchmarkRunner.Run<BenchmarkTest>();
     }
 
     private static void TableTest()
@@ -38,17 +36,17 @@ internal static class Program
         // Create a table
         var dataTable = Helper.CreatePersonTable();
 
-        // Add some attributes to override the original behaviour
-        var overrideList = new List<OverrideAttributeEntry>
-        {
-            new("Id", new AppearanceAttribute(order: 1, textAlign: TextAlign.Left)),
-            new("Name", new AppearanceAttribute(order: 3, encapsulateContent: true)),
-            new("Title", new AppearanceAttribute(order: 2, encapsulateContent: true)),
-            new("DepartmentId", new AppearanceAttribute(true)),
-            new("Locked", new AppearanceAttribute("User locked", order: 4)),
-            new("SomeValue", new AppearanceAttribute("Some value", order: 5, format: "N0")),
-            new("SomeDate", new AppearanceAttribute("Some date", order: 6, format: "yyyy-MM-dd HH:mm:ss"))
-        };
+        // Add some attributes to override the original behavior
+        // var overrideList = new List<ColumnOverride>
+        // {
+        //     new("Id", new AppearanceAttribute(order: 1, textAlign: TextAlign.Left)),
+        //     new("Name", new AppearanceAttribute(order: 3, encapsulateContent: true)),
+        //     new("Title", new AppearanceAttribute(order: 2, encapsulateContent: true)),
+        //     new("DepartmentId", new AppearanceAttribute(true)),
+        //     new("Locked", new AppearanceAttribute("User locked", order: 4)),
+        //     new("SomeValue", new AppearanceAttribute("Some value", order: 5, format: "N0")),
+        //     new("SomeDate", new AppearanceAttribute("Some date", order: 6, format: "yyyy-MM-dd HH:mm:ss"))
+        // };
 
         Console.WriteLine("DataTable Test");
         Console.WriteLine("==============");
@@ -60,7 +58,7 @@ internal static class Program
             Console.WriteLine(dataTable.CreateTable(new TableCreatorOptions
             {
                 OutputType = outputType,
-                OverrideList = overrideList
+                // Overrides = overrideList
             }));
         }
     }

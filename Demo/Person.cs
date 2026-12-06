@@ -1,4 +1,5 @@
-﻿using ZimLabs.TableCreator;
+﻿using ZimLabs.TableCreator.Attributes;
+using ZimLabs.TableCreator.Enums;
 
 namespace Demo;
 
@@ -7,16 +8,16 @@ internal sealed class Person
     [Appearance(Order = 1, TextAlign = TextAlign.Right)]
     public int Id { get; set; }
 
-    [Appearance(Order = 3, EncapsulateContent = true)]
+    [Appearance(Order = 3)]
     public string Name { get; set; } = string.Empty;
 
     [Appearance(Order = 2)]
     public string Title { get; set; } = string.Empty;
 
-    [Appearance(Ignore = true)]
+    [IgnoreProperty]
     public int DepartmentId { get; set; }
 
-    [Appearance(Name = "User locked", Order = 4)]
+    [Appearance(DisplayName = "User locked", Order = 4)]
     public bool Locked { get; set; }
 
     [Appearance(Format = "N0", Order = 5)]
