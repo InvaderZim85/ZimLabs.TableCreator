@@ -253,7 +253,7 @@ internal static class Program
         content = persons.CreateTable(new TableCreatorOptions
         {
             OutputType = OutputType.Csv,
-            EncapsulateText = true
+            AlwaysQuoteCsvText = true
         });
 
         Console.WriteLine(content);

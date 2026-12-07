@@ -1,6 +1,13 @@
 ﻿namespace ZimLabs.TableCreator.Internal.Formatting;
 
-internal static class CsvEscaper
+/// <summary>
+/// Provides helper methods for formatting field values according to CSV escaping rules.
+/// </summary>
+/// <remarks>
+/// Values are escaped when they contain the configured delimiter, quotation marks, or line break characters.
+/// Escaped values are enclosed in quotation marks, and embedded quotation marks are represented by doubled quotation marks.
+/// </remarks>
+internal static class DelimitedTextEscaper
 {
     /// <summary>
     /// Escapes a value for CSV output by enclosing it in quotes when required and doubling embedded quote characters.

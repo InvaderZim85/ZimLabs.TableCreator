@@ -16,6 +16,42 @@ namespace ZimLabs.TableCreator.Options;
 public sealed record TableCreatorOptions
 {
     /// <summary>
+    /// Creates a builder for the default table output format.
+    /// </summary>
+    /// <returns>A builder for default table creator options.</returns>
+    public static DefaultTableCreatorOptionsBuilder ForDefault() => new();
+
+    /// <summary>
+    /// Creates a builder for Markdown table output.
+    /// </summary>
+    /// <returns>A builder for Markdown table creator options.</returns>
+    public static MarkdownTableCreatorOptionsBuilder ForMarkdown() => new();
+
+    /// <summary>
+    /// Creates a builder for CSV table output.
+    /// </summary>
+    /// <returns>A builder for CSV table creator options.</returns>
+    public static CsvTableCreatorOptionsBuilder ForCsv() => new();
+    
+    /// <summary>
+    /// Creates a CSV builder initialized with this options instance.
+    /// </summary>
+    /// <returns>A CSV builder initialized with this options instance.</returns>
+    public CsvTableCreatorOptionsBuilder ToCsvBuilder() => new(this);
+
+    /// <summary>
+    /// Creates a Markdown builder initialized with this options instance.
+    /// </summary>
+    /// <returns>A Markdown builder initialized with this options instance.</returns>
+    public MarkdownTableCreatorOptionsBuilder ToMarkdownBuilder() => new(this);
+
+    /// <summary>
+    /// Creates a default output builder initialized with this options instance.
+    /// </summary>
+    /// <returns>A default output builder initialized with this options instance.</returns>
+    public DefaultTableCreatorOptionsBuilder ToDefaultBuilder() => new(this);
+    
+    /// <summary>
     /// Gets the default table creation options.
     /// </summary>
     /// <value>
@@ -25,6 +61,34 @@ public sealed record TableCreatorOptions
     /// This instance is used when no custom options are supplied for table creation or saving operations.
     /// </remarks>
     public static TableCreatorOptions Default { get; } = new();
+
+    /// <summary>
+    /// Gets the predefined table creation options for Markdown output.
+    /// </summary>
+    /// <value>
+    /// A <see cref="TableCreatorOptions" /> instance configured with <see cref="OutputType.Markdown" />.
+    /// </value>
+    /// <remarks>
+    /// This instance is intended for operations that should generate Markdown-formatted tables without requiring custom output type configuration.
+    /// </remarks>
+    public static TableCreatorOptions Markdown { get; } = new()
+    {
+        OutputType = OutputType.Markdown
+    };
+
+    /// <summary>
+    /// Gets the predefined table creation options for CSV output.
+    /// </summary>
+    /// <value>
+    /// A <see cref="TableCreatorOptions" /> instance configured to use <see cref="OutputType.Csv" />.
+    /// </value>
+    /// <remarks>
+    /// This instance provides the standard configuration for generating comma-separated value output.
+    /// </remarks>
+    public static TableCreatorOptions Csv { get; } = new()
+    {
+        OutputType = OutputType.Csv
+    };
 
     /// <summary>
     /// Gets the table output format used when generating content.
@@ -46,18 +110,32 @@ public sealed record TableCreatorOptions
     /// <remarks>
     /// When enabled, each rendered data row is prefixed with its row number. For CSV output, the header row includes a leading row-number header when headers are enabled.
     /// </remarks>
-    public bool PrintLineNumbers { get; init; }
+    public bool PrintRowNumbers { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether a header row is included in the generated table output.
+    /// Gets the header text used for the row number column.
     /// </summary>
     /// <value>
-    /// true to include column headers in the output; otherwise, false. The default value is true.
+    /// The name displayed for the row header column when line numbers are printed.
     /// </value>
     /// <remarks>
-    /// When enabled, the renderer writes the table column display names before the data rows. For CSV output, line numbering also adds a leading row-number header when line numbers are enabled.
+    /// This value is used only when row numbering is enabled.
     /// </remarks>
-    public bool AddHeader { get; init; } = true;
+    public string RowNumbersColumnName { get; init; } = "#";
+
+    /// <summary>
+    /// Gets a value indicating whether a header row is included when generating CSV output.
+    /// </summary>
+    /// <value>
+    /// true to include a header row in CSV output; otherwise, false to omit the CSV header row.
+    /// The default value is true.
+    /// </value>
+    /// <remarks>
+    /// This option only affects CSV output.
+    /// When set to false, the generated CSV content starts directly with the first data row.
+    /// If line numbers are enabled, the row-number header is also omitted.
+    /// </remarks>
+    public bool IncludeCsvHeader { get; init; } = true;
 
     /// <summary>
     /// Gets the string used to separate column values in delimited output.
@@ -71,15 +149,18 @@ public sealed record TableCreatorOptions
     public string Delimiter { get; init; } = ";";
 
     /// <summary>
-    /// Gets a value indicating whether text values are enclosed when generating table output.
+    /// Gets a value indicating whether text values are always enclosed when generating CSV output.
     /// </summary>
     /// <value>
-    /// true to encapsulate all text values; otherwise, false to encapsulate only values that require it.
+    /// true to enclose all text values in CSV output; otherwise, false to enclose only values that require escaping.
+    /// The default value is true.
     /// </value>
     /// <remarks>
-    /// This option is primarily relevant for delimited output, such as CSV, where encapsulation helps preserve text containing delimiters, line breaks, or other special characters.
+    /// This option only affects CSV output.
+    /// When set to false, plain text values are written without enclosing quotes. Values are still quoted when required
+    /// for valid CSV output, such as when they contain the configured delimiter, line breaks, or quote characters.
     /// </remarks>
-    public bool EncapsulateText { get; init; }
+    public bool AlwaysQuoteCsvText { get; init; } = true;
 
     /// <summary>
     /// Gets the text encoding used when writing generated table output to a file.
