@@ -14,6 +14,7 @@ This library is not very special :) It takes a list of objects and creates an AS
 - [Usage](#usage)
 - [Known issues](#known-issues)
 - [Changelog](#changelog)
+    - [Version 4.0.0](#version-400)
     - [Version 3.1.1](#version-311)
     - [Version 3.1.0](#version-310)
     - [Version 3.0.0](#version-300)
@@ -34,112 +35,239 @@ PM > Install-Package ZimLabs.TableCreator
 
 ## Usage
 
-Attributes:
+First create a class and configure the output with attributes:
 
 ```csharp
+using ZimLabs.TableCreator.Attributes;
+using ZimLabs.TableCreator.Enums;
+
 internal sealed class Person
 {
-    [Appearance(TextAlign = TextAlign.Right, Order = 1)]
+    [Appearance(Order = 1, TextAlign = TextAlign.Right)]
     public int Id { get; set; }
 
-    [Appearance(Name = "First name", Order = 3)]
-    public string Name { get; set; }
+    [Appearance(Order = 3)]
+    public string Name { get; set; } = string.Empty;
 
     [Appearance(Order = 2)]
-    public string LastName { get; set; }
+    public string Title { get; set; } = string.Empty;
 
-    [Appearance(Name = "E-Mail", Order = 4)]
-    public string Mail { get; set; }
+    [IgnoreProperty]
+    public int DepartmentId { get; set; }
 
-    [Appearance(Ignore = true)]
-    public string Gender { get; set; }
+    [Appearance(DisplayName = "User locked", Order = 4)]
+    public bool Locked { get; set; }
 
-    [Appearance(Name = "Job title")]
-    public string JobTitle { get; set; }
+    [Appearance(DisplayName = "Some value", Format = "N0", Order = 5)]
+    public int SomeValue { get; set; }
 
-    [Appearance(Format = "yyyy-MM-dd")]
-    public DateTime Birthday { get; set; }
+    [Appearance(DisplayName = "Some date", Format = "yyyy-MM-dd", Order = 6)]
+    public DateTime SomeDate { get; set; }
+
+    [Appearance(Order = 7)]
+    public string? SomeNullableValue { get; set; }
 }
 ```
 
-> **Note**: If not all properties have an Order value, the following order is applied:
+> **Note**: If not all properties have an `Order` value, the following order is applied:
+>
+> 1. occurrence in the class
+> 2. order according to `Order` value
 
-1. occurrence in the class
-2. order according to Order value
-
-Usage of the Create / Save methods:
+Create some test data:
 
 ```csharp
-var personList = CreateDummyList().ToList();
+var persons = new List<Person>
+{
+    new()
+    {
+        Id = 1,
+        Name = "Max",
+        Title = "Developer",
+        DepartmentId = 10,
+        Locked = false,
+        SomeValue = 123456,
+        SomeDate = new DateTime(2026, 12, 7),
+        SomeNullableValue = null
+    },
+    new()
+    {
+        Id = 2,
+        Name = "Anna",
+        Title = "Product Owner",
+        DepartmentId = 20,
+        Locked = true,
+        SomeValue = 987654,
+        SomeDate = new DateTime(2026, 12, 8),
+        SomeNullableValue = "Optional value"
+    }
+};
+```
 
-// Print the complete list
-Console.WriteLine("Person List");
-Console.WriteLine(personList.CreateTable());
+Create the default ASCII table:
 
-// Save the person list
-personList.SaveTable("PersonList.txt");
+```csharp
+using ZimLabs.TableCreator.Extensions;
+using ZimLabs.TableCreator.Options;
 
-// Print a single person
-var person = personList.FirstOrDefault();
+Console.WriteLine(persons.CreateTable());
+```
 
-Console.WriteLine("Single person");
-Console.WriteLine("Value list");
-Console.WriteLine(person.CreateValueList());
+Result:
 
-Console.WriteLine("Value table");
+```text
++----+---------------+------+-------------+------------+------------+-------------------+
+| Id | Title         | Name | User locked | Some value | Some date  | SomeNullableValue |
++----+---------------+------+-------------+------------+------------+-------------------+
+|  1 | Developer     | Max  | False       | 123,456    | 2026-12-07 |                   |
+|  2 | Product Owner | Anna | True        | 987,654    | 2026-12-08 | Optional value    |
++----+---------------+------+-------------+------------+------------+-------------------+
+```
+
+Create a Markdown table:
+
+```csharp
+Console.WriteLine(persons.CreateTable(TableCreatorOptions.Markdown));
+```
+
+Result:
+
+```markdown
+| Id | Title | Name | User locked | Some value | Some date | SomeNullableValue |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Developer | Max | False | 123,456 | 2026-12-07 |  |
+| 2 | Product Owner | Anna | True | 987,654 | 2026-12-08 | Optional value |
+```
+
+Create a CSV list:
+
+```csharp
+Console.WriteLine(persons.CreateTable(TableCreatorOptions.Csv));
+```
+
+Result:
+
+```csv
+Id;Title;Name;User locked;Some value;Some date;SomeNullableValue
+1;"Developer";"Max";False;123,456;2026-12-07;
+2;"Product Owner";"Anna";True;987,654;2026-12-08;"Optional value"
+```
+
+Configure the output with the builder API:
+
+```csharp
+var options = TableCreatorOptions
+    .ForCsv()
+    .WithDelimiter(',')
+    .WithRowNumbers("No.")
+    .QuoteTextOnlyWhenRequired()
+    .Build();
+
+Console.WriteLine(persons.CreateTable(options));
+```
+
+Result:
+
+```csv
+No.,Id,Title,Name,User locked,Some value,Some date,SomeNullableValue
+1,1,Developer,Max,False,123,456,2026-12-07,
+2,2,Product Owner,Anna,True,987,654,2026-12-08,Optional value
+```
+
+Create a value list for a single entry:
+
+```csharp
+var person = persons.First();
+
+var listOptions = new TableCreatorListOptions
+{
+    ListType = ListType.Bullets,
+    AlignProperties = true
+};
+
+Console.WriteLine(person.CreateValueList(listOptions));
+```
+
+Result:
+
+```text
+- Id...............: 1
+- Title............: Developer
+- Name.............: Max
+- User locked......: False
+- Some value.......: 123,456
+- Some date........: 2026-12-07
+- SomeNullableValue:
+```
+
+Create a numbered value list:
+
+```csharp
+var numberedListOptions = new TableCreatorListOptions
+{
+    ListType = ListType.Numbers,
+    AlignProperties = false
+};
+
+Console.WriteLine(person.CreateValueList(numberedListOptions));
+```
+
+Result:
+
+```text
+1. Id: 1
+2. Title: Developer
+3. Name: Max
+4. User locked: False
+5. Some value: 123,456
+6. Some date: 2026-12-07
+7. SomeNullableValue:
+```
+
+Create a value table for a single entry:
+
+```csharp
 Console.WriteLine(person.CreateValueTable());
-
-// Save the person (as value list)
-person.SaveValue("FileName.txt");
-
-// Save the person (as table)
-person.SaveValueAsTable("FileName.txt");
-
-Console.WriteLine("Done");
-Console.ReadLine();
 ```
 
-The result:
+Result:
 
+```text
++-------------------+------------+
+| Key               | Value      |
++-------------------+------------+
+| Id                | 1          |
+| Title             | Developer  |
+| Name              | Max        |
+| User locked       | False      |
+| Some value        | 123,456    |
+| Some date         | 2026-12-07 |
+| SomeNullableValue |            |
++-------------------+------------+
 ```
-Person List
-+-------------------------------+------------+----+-------------+------------+-------------------------------+
-| Job title                     | Birthday   | Id | LastName    | First name | E-Mail                        |
-+-------------------------------+------------+----+-------------+------------+-------------------------------+
-| Environmental Tech            | 1968-03-26 |  1 | Giblin      | Tommy      | tgiblin0@amazon.co.uk         |
-| Teacher                       | 1952-04-24 |  2 | Puden       | Sven       | spuden1@soundcloud.com        |
-| VP Quality Control            | 1965-04-10 |  3 | Czaple      | Garvy      | gczaple2@com.com              |
-| Pharmacist                    | 1986-07-23 |  4 | Mariotte    | Eryn       | emariotte3@issuu.com          |
-| Senior Financial Analyst      | 1967-11-09 |  5 | Oiseau      | Zaccaria   | zoiseau4@huffingtonpost.com   |
-+-------------------------------+------------+----+-------------+------------+-------------------------------+
 
-Single person
-Value list
-- Job title.: Environmental Tech
-- Birthday..: 26/03/1968 00:00:00
-- Id........: 1
-- LastName..: Giblin
-- First name: Tommy
-- E-Mail....: tgiblin0@amazon.co.uk
+Save output to files:
 
-Value table
-+------------+-----------------------+
-| Key        | Value                 |
-+------------+-----------------------+
-| Job title  | Environmental Tech    |
-| Birthday   | 26/03/1968 00:00:00   |
-| Id         | 1                     |
-| LastName   | Giblin                |
-| First name | Tommy                 |
-| E-Mail     | tgiblin0@amazon.co.uk |
-+------------+-----------------------+
+```csharp
+persons.SaveTable("persons.txt");
+
+persons.SaveTable(
+    "persons.csv",
+    TableCreatorOptions
+        .ForCsv()
+        .WithDelimiter(';')
+        .Build());
+
+person.SaveValue("person.txt");
+
+person.SaveValueAsTable("person-table.txt");
 ```
 
 For more examples take a look at the demo project.
 
 ## Known issues
 
-Currently it's possible to call the methods for a single entry with a list:
+Currently, it's possible to call the methods for a single entry with a list:
 
 ```csharp
 // Wrong call
@@ -150,7 +278,7 @@ personList.CreateValueList();
 
 Since I didn't find a solution to prevent calling the method for a single value, I included a check that throws an error when trying to call the method for a single value from a list.
 
-If you call from a list a function, which was developed only for a single value, an `NotSupportedException` with the following message will be thrown:
+If you call from a list a function, which was developed only for a single value, an `InvalidOperationException` with the following message will be thrown:
 
 ```
 The specified type is not supported by this method. Please choose "CreateTable" or "SaveTable" instead.
@@ -159,6 +287,57 @@ The specified type is not supported by this method. Please choose "CreateTable" 
 Sorry for the inconvenience.
 
 ## Changelog
+
+### Version 4.0.0
+
+🚨🚨🚨 BREAKING CHANGE 🚨🚨🚨
+
+Between the last version and this one the runtime environment has been changed. The new runtime environment is **.NET 11**.
+
+This version does not only change the runtime environment. It also changes parts of the behavior and the recommended usage.
+
+Behavior changes:
+
+- The options are now immutable records and are configured with `init` properties or the new builder API.
+- `AppearanceAttribute.Name` was replaced by `AppearanceAttribute.DisplayName`.
+- Ignoring properties is now done with `[IgnoreProperty]`.
+- CSV text values are quoted by default via `AlwaysQuoteCsvText = true`.
+- CSV output quotes values when required for valid CSV output, for example when a value contains the configured delimiter, line breaks or quotation marks.
+- Formatting is culture-aware. If a custom format is used, the culture from the options is applied.
+- `null` and `DBNull` values are rendered as empty values.
+- Predefined options are available via `TableCreatorOptions.Default`, `TableCreatorOptions.Markdown` and `TableCreatorOptions.Csv`.
+- Builder methods are available via `TableCreatorOptions.ForDefault()`, `TableCreatorOptions.ForMarkdown()` and `TableCreatorOptions.ForCsv()`.
+- The exception which is thrown when you call a *list* method for a single value was changed from `NotSupportedException` to `InvalidOperationException` (see [Known issue](#known-issues)).
+
+Examples:
+
+```csharp
+var markdownOptions = TableCreatorOptions.Markdown;
+
+Console.WriteLine(persons.CreateTable(markdownOptions));
+```
+
+```csharp
+var csvOptions = TableCreatorOptions
+    .ForCsv()
+    .WithDelimiter(';')
+    .WithRowNumbers()
+    .QuoteTextOnlyWhenRequired()
+    .Build();
+
+Console.WriteLine(persons.CreateTable(csvOptions));
+```
+
+```csharp
+var listOptions = new TableCreatorListOptions
+{
+    ListType = ListType.Numbers,
+    AlignProperties = true
+};
+
+Console.WriteLine(person.CreateValueList(listOptions));
+
+```
 
 ### Version 3.1.1
 
