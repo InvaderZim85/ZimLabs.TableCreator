@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/SolutionItems/">
+    <File Path="readme.md" />
+  </Folder>
+  <Project Path="Demo/Demo.csproj" />
+  <Project Path="ZimLabs.TableCreator.Tests/ZimLabs.TableCreator.Tests.csproj" />
+  <Project Path="ZimLabs.TableCreator/ZimLabs.TableCreator.csproj" />
+</Solution>
