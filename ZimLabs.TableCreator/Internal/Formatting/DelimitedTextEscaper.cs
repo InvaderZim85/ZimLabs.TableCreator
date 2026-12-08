@@ -15,7 +15,7 @@ internal static class DelimitedTextEscaper
     /// <param name="value">The value to escape.</param>
     /// <param name="delimiter">The delimiter used to separate CSV fields.</param>
     /// <param name="forceQuotes">A value indicating whether the returned value should always be enclosed in quotes.</param>
-    /// <return>The escaped CSV value.</return>
+    /// <returns>The escaped CSV value.</returns>
     public static string Escape(string value, string delimiter, bool forceQuotes = false)
     {
         var requiresQuotes =

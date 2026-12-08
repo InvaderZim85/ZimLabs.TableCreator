@@ -1,5 +1,6 @@
 ﻿using ZimLabs.TableCreator.Extensions;
 using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Table;
 using ZimLabs.TableCreator.Tests.TestData;
 
 namespace ZimLabs.TableCreator.Tests;

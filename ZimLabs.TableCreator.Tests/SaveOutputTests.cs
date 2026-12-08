@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using ZimLabs.TableCreator.Extensions;
 using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Table;
 using ZimLabs.TableCreator.Tests.Helpers;
 using ZimLabs.TableCreator.Tests.TestData;
 

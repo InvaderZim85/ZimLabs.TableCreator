@@ -1,7 +1,8 @@
 ﻿using System.Text;
 
 using ZimLabs.TableCreator.Enums;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Lists;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Tests;
 
@@ -61,7 +62,7 @@ public sealed class OptionsTests
     [Fact]
     public void TableCreatorListOptions_Default_ReturnsDefaultInstance()
     {
-        var options = TableCreatorListOptions.Default;
+        var options = TableCreatorListOptions.Bullets;
 
         Assert.Equal(ListType.Bullets, options.ListType);
         Assert.True(options.AlignProperties);

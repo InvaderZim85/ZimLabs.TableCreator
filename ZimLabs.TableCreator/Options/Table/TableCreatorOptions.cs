@@ -3,7 +3,7 @@ using System.Text;
 
 using ZimLabs.TableCreator.Enums;
 
-namespace ZimLabs.TableCreator.Options;
+namespace ZimLabs.TableCreator.Options.Table;
 
 /// <summary>
 /// Defines the configuration used when creating table output.
@@ -66,7 +66,7 @@ public sealed record TableCreatorOptions
     /// Gets the predefined table creation options for Markdown output.
     /// </summary>
     /// <value>
-    /// A <see cref="TableCreatorOptions" /> instance configured with <see cref="OutputType.Markdown" />.
+    /// A <see cref="TableCreatorOptions" /> instance configured with <see cref="Enums.OutputType.Markdown" />.
     /// </value>
     /// <remarks>
     /// This instance is intended for operations that should generate Markdown-formatted tables without requiring custom output type configuration.

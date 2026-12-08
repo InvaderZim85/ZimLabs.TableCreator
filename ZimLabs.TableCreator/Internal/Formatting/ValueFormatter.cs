@@ -16,7 +16,7 @@ internal static class ValueFormatter
     /// <param name="value">The value to format. If the value is null or <see cref="DBNull"/>, an empty string is returned.</param>
     /// <param name="format">The format string to apply. If null, empty, or whitespace, the value is converted using the current culture.</param>
     /// <param name="culture">The culture used when applying the specified format string.</param>
-    /// <return>The formatted string representation of the value, or an empty string if the value is null, <see cref="DBNull"/>, or cannot be converted to a non-null string.</return>
+    /// <returns>The formatted string representation of the value, or an empty string if the value is null, <see cref="DBNull"/>, or cannot be converted to a non-null string.</returns>
     public static string Format(object? value, string? format, CultureInfo culture)
     {
         if (value is null or DBNull)

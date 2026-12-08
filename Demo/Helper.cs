@@ -1,4 +1,6 @@
-﻿using System.Data;
+﻿using Bogus;
+
+using System.Data;
 
 namespace Demo;
 
@@ -24,53 +26,18 @@ internal static class Helper
 
     public static List<Person> CreatePersonList()
     {
-        var random = new Random();
-        return
-        [
-            new Person
-            {
-                Id = 1,
-                Name = "Philip J. Fry",
-                Title = "",
-                DepartmentId = 1,
-                Locked = false,
-                SomeValue = random.Next(1000, 10000),
-                SomeDate = DateTime.Now.AddDays(random.Next(1, 30))
-            },
+        var faker = new Faker<Person>("de")
+            .RuleFor(p => p.Id, f => f.IndexFaker + 1)
+            .RuleFor(p => p.Name, f => f.Name.FullName())
+            .RuleFor(p => p.Title, f => f.PickRandom("", "Dr.", "Prof."))
+            .RuleFor(p => p.DepartmentId, f => f.Random.Int(1, 5))
+            .RuleFor(p => p.Locked, f => f.Random.Bool())
+            .RuleFor(p => p.SomeValue, f => f.Random.Int(1000, 9999))
+            .RuleFor(p => p.SomeDate, f => f.Date.Between(
+                new DateTime(2025, 1, 1), new DateTime(2025, 12, 31)))
+            .RuleFor(p => p.SomeNullableValue, f => f.Random.Bool() ? null : f.Lorem.Word());
 
-            new Person
-            {
-                Id = 2,
-                Name = "Huber Farnsworth",
-                Title = "Dr.",
-                DepartmentId = 2,
-                Locked = false,
-                SomeValue = random.Next(1000, 10000),
-                SomeDate = DateTime.Now.AddDays(random.Next(1, 30))
-            },
-
-            new Person
-            {
-                Id = 3,
-                Name = "John D. Zoidberg",
-                Title = "Dr.",
-                DepartmentId = 3,
-                Locked = false,
-                SomeValue = random.Next(1000, 10000),
-                SomeDate = DateTime.Now.AddDays(random.Next(1, 30))
-            },
-
-            new Person
-            {
-                Id = 4,
-                Name = "Bender B. Rodriguez",
-                Title = "",
-                DepartmentId = 1,
-                Locked = false,
-                SomeValue = random.Next(1000, 10000),
-                SomeDate = DateTime.Now.AddDays(random.Next(1, 30))
-            }
-        ];
+        return faker.UseSeed(42).Generate(20);
     }
 
     public static DataTable CreatePersonTable()

@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 
-namespace ZimLabs.TableCreator.Options;
+namespace ZimLabs.TableCreator.Options.Table;
 
 /// <summary>
 /// Provides common option builder functionality for table output formats.

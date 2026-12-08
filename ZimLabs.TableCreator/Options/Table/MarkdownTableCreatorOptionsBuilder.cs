@@ -1,6 +1,6 @@
 ﻿using ZimLabs.TableCreator.Enums;
 
-namespace ZimLabs.TableCreator.Options;
+namespace ZimLabs.TableCreator.Options.Table;
 
 /// <summary>
 /// Builds table creator options for Markdown output.
@@ -11,8 +11,9 @@ public sealed class MarkdownTableCreatorOptionsBuilder : TableCreatorOptionsBuil
     internal MarkdownTableCreatorOptionsBuilder() : base(TableCreatorOptions.Markdown) { }
     
     /// <summary>
-    /// Builds options for creating tables with the default output format.
+    /// Initializes a new Markdown-output builder from the specified options.
     /// </summary>
+    /// <param name="options">The table creator options to initialize the builder from.</param>
     internal MarkdownTableCreatorOptionsBuilder(TableCreatorOptions options) : base(options with
     {
         OutputType = OutputType.Markdown

@@ -1,5 +1,4 @@
-﻿using ZimLabs.TableCreator.Enums;
-using ZimLabs.TableCreator.Internal.Models;
+﻿using ZimLabs.TableCreator.Internal.Models;
 
 namespace ZimLabs.TableCreator.Internal.Rendering;
 

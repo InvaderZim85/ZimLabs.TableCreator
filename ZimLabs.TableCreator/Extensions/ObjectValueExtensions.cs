@@ -1,7 +1,8 @@
 ﻿using ZimLabs.TableCreator.Internal.Metadata;
 using ZimLabs.TableCreator.Internal.Rendering;
 using ZimLabs.TableCreator.Internal.Sources;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Lists;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Extensions;
 
@@ -23,13 +24,13 @@ public static class ObjectValueExtensions
         /// <param name="options">The options used to create and render the list. If null, the default options are used.</param>
         /// <returns>A string containing the rendered list representation of the current object value.</returns>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public string CreateValueList(TableCreatorListOptions? options = null)
         {
             ArgumentNullException.ThrowIfNull(value);
             ThrowIfGenericEnumerable(value);
 
-            options ??= TableCreatorListOptions.Default;
+            options ??= TableCreatorListOptions.Bullets;
 
             var builder = new ObjectValueModelBuilder(
                 new ReflectionPropertyMetadataProvider());
@@ -43,7 +44,7 @@ public static class ObjectValueExtensions
         /// <param name="options">The options used to create and render the table. If null, the default options are used.</param>
         /// <returns>A string containing the rendered table representation of the current object value.</returns>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public string CreateValueTable(TableCreatorOptions? options = null)
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -67,7 +68,7 @@ public static class ObjectValueExtensions
         /// <param name="options">The options used to create and write the list. If null, the default options are used.</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is null, empty, or consists only of white-space characters.</exception>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public void SaveValue(
             string filePath,
             TableCreatorListOptions? options = null)
@@ -75,7 +76,7 @@ public static class ObjectValueExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
             ThrowIfGenericEnumerable(value);
 
-            options ??= TableCreatorListOptions.Default;
+            options ??= TableCreatorListOptions.Bullets;
 
             var content = value.CreateValueList(options);
 
@@ -91,7 +92,7 @@ public static class ObjectValueExtensions
         /// <returns>A task that represents the asynchronous save operation.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is null, empty, or consists only of white-space characters.</exception>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public async Task SaveValueAsync(
             string filePath,
             TableCreatorListOptions? options = null,
@@ -100,7 +101,7 @@ public static class ObjectValueExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
             ThrowIfGenericEnumerable(value);
 
-            options ??= TableCreatorListOptions.Default;
+            options ??= TableCreatorListOptions.Bullets;
 
             var content = value.CreateValueList(options);
 
@@ -118,7 +119,7 @@ public static class ObjectValueExtensions
         /// <param name="options">The options used to create and write the table. If null, the default options are used.</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is null, empty, or consists only of white-space characters.</exception>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public void SaveValueAsTable(
             string filePath,
             TableCreatorOptions? options = null)
@@ -140,9 +141,9 @@ public static class ObjectValueExtensions
         /// <param name="options">The options used to create and write the table. If null, the default options are used.</param>
         /// <param name="cancellationToken">A token used to cancel the asynchronous write operation.</param>
         /// <returns>A task that represents the asynchronous save operation.</returns>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is null, empty, whitespace, or when the current object value is a generic enumerable.</exception>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is null, empty, or consists only of white-space characters.</exception>
         /// <exception cref="ArgumentNullException">Thrown when the current object value is null.</exception>
-        /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
         public async Task SaveValueAsTableAsync(
             string filePath,
             TableCreatorOptions? options = null,
@@ -168,7 +169,7 @@ public static class ObjectValueExtensions
     /// </summary>
     /// <param name="value">The value to inspect. If null, no exception is thrown.</param>
     /// <typeparam name="T">The type of the value to inspect.</typeparam>
-    /// <exception cref="NotSupportedException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the specified value is an array or implements IEnumerable&lt;T&gt;, excluding strings.</exception>
     private static void ThrowIfGenericEnumerable<T>(T value)
     {
         if (value is null)

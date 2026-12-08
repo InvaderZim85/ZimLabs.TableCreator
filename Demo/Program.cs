@@ -1,10 +1,8 @@
-﻿using BenchmarkDotNet.Running;
-
-using ZimLabs.TableCreator;
-using ZimLabs.TableCreator.Attributes;
-using ZimLabs.TableCreator.Enums;
+﻿using ZimLabs.TableCreator.Enums;
 using ZimLabs.TableCreator.Extensions;
 using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Lists;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace Demo;
 
@@ -37,16 +35,18 @@ internal static class Program
         var dataTable = Helper.CreatePersonTable();
 
         // Add some attributes to override the original behavior
-        // var overrideList = new List<ColumnOverride>
-        // {
-        //     new("Id", new AppearanceAttribute(order: 1, textAlign: TextAlign.Left)),
-        //     new("Name", new AppearanceAttribute(order: 3, encapsulateContent: true)),
-        //     new("Title", new AppearanceAttribute(order: 2, encapsulateContent: true)),
-        //     new("DepartmentId", new AppearanceAttribute(true)),
-        //     new("Locked", new AppearanceAttribute("User locked", order: 4)),
-        //     new("SomeValue", new AppearanceAttribute("Some value", order: 5, format: "N0")),
-        //     new("SomeDate", new AppearanceAttribute("Some date", order: 6, format: "yyyy-MM-dd HH:mm:ss"))
-        // };
+        var overrides = new List<ColumnOverride>
+        {
+            // Normal version with CTOR
+            new("Id", new ColumnAppearance(Order: 1, TextAlign: TextAlign.Left)),
+            new("Name", new ColumnAppearance(Order: 3)),
+            // Version with methods
+            ColumnOverride.Configure("Title", new ColumnAppearance(Order: 2)),
+            ColumnOverride.IgnoreColumn("DepartmentId"),
+            ColumnOverride.Configure("Locked", new ColumnAppearance(DisplayName: "User locked", Order: 4)),
+            ColumnOverride.Configure("SomeValue", new ColumnAppearance(DisplayName: "Some value", Order: 5, Format: "N0")),
+            ColumnOverride.Configure("SomeDate", new ColumnAppearance("Some date", Order: 6, Format: "yyyy-MM-dd HH:mm:ss"))
+        };
 
         Console.WriteLine("DataTable Test");
         Console.WriteLine("==============");
@@ -58,7 +58,7 @@ internal static class Program
             Console.WriteLine(dataTable.CreateTable(new TableCreatorOptions
             {
                 OutputType = outputType,
-                // Overrides = overrideList
+                Overrides = overrides
             }));
         }
     }
@@ -156,11 +156,12 @@ internal static class Program
             var tmpValue = $"List type: {listType}";
             Console.WriteLine(tmpValue);
             Console.WriteLine("-".PadRight(tmpValue.Length, '-'));
-            Console.WriteLine(entry!.CreateValueList(new TableCreatorListOptions
-            {
-                ListType = listType,
-                AlignProperties = true
-            }));
+            
+            var options = listType is ListType.Bullets
+                ? TableCreatorListOptions.ForBullet().WithPropertyAlignment().Build()
+                : TableCreatorListOptions.ForNumber().WithPropertyAlignment().Build();
+            
+            Console.WriteLine(entry!.CreateValueList(options));
         }
 
         Console.WriteLine("Single anonymous entry test (w/o alignment)");
@@ -170,10 +171,12 @@ internal static class Program
             var tmpValue = $"List type: {listType}";
             Console.WriteLine(tmpValue);
             Console.WriteLine("-".PadRight(tmpValue.Length, '-'));
-            Console.WriteLine(entry!.CreateValueList(new TableCreatorListOptions
-            {
-                ListType = listType
-            }));
+
+            var options = listType is ListType.Bullets
+                ? TableCreatorListOptions.ForBullet().WithoutPropertyAlignment().Build()
+                : TableCreatorListOptions.ForNumber().WithoutPropertyAlignment().Build();
+
+            Console.WriteLine(entry!.CreateValueList(options));
         }
     }
 
@@ -185,7 +188,7 @@ internal static class Program
 
         try
         {
-            _ = emptyList!.CreateTable(new TableCreatorOptions());
+            _ = emptyList!.CreateTable(TableCreatorOptions.Default);
         }
         catch (Exception ex)
         {
@@ -204,7 +207,7 @@ internal static class Program
 
         try
         {
-            _ = person!.CreateValueTable(new TableCreatorOptions());
+            _ = person!.CreateValueTable(TableCreatorOptions.Default);
         }
         catch (Exception ex)
         {
@@ -223,7 +226,7 @@ internal static class Program
 
         try
         {
-            persons.CreateValueList(new TableCreatorListOptions());
+            persons.CreateValueList(TableCreatorListOptions.Numbers);
         }
         catch (Exception ex)
         {
@@ -240,21 +243,19 @@ internal static class Program
 
         var persons = Helper.CreatePersonList();
 
-        var content = persons.CreateTable(new TableCreatorOptions
-        {
-            OutputType = OutputType.Csv
-        });
+        var content = persons.CreateTable(TableCreatorOptions.Csv);
 
         Console.WriteLine(content);
 
         Console.WriteLine("CSV - Encapsulate content test (all text values)");
         Console.WriteLine("================================================");
 
-        content = persons.CreateTable(new TableCreatorOptions
-        {
-            OutputType = OutputType.Csv,
-            AlwaysQuoteCsvText = true
-        });
+        var options = TableCreatorOptions
+            .ForCsv()
+            .AlwaysQuoteText()
+            .Build();
+        
+        content = persons.CreateTable(options);
 
         Console.WriteLine(content);
     }

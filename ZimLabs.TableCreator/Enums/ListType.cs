@@ -6,7 +6,7 @@
 public enum ListType
 {
     /// <summary>
-    /// Bullet list
+    /// Bullet list (default)
     /// </summary>
     Bullets,
 

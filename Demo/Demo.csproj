@@ -7,7 +7,8 @@
     <LangVersion>15</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.13.11" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Bogus" Version="35.6.5" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ZimLabs.TableCreator\ZimLabs.TableCreator.csproj" />

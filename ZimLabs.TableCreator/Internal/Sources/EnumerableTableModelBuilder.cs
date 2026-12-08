@@ -2,8 +2,9 @@
 
 using ZimLabs.TableCreator.Abstractions;
 using ZimLabs.TableCreator.Internal.Formatting;
+using ZimLabs.TableCreator.Internal.Metadata;
 using ZimLabs.TableCreator.Internal.Models;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Internal.Sources;
 
@@ -24,7 +25,7 @@ internal sealed class EnumerableTableModelBuilder(IPropertyMetadataProvider meta
     /// <typeparam name="T">The type of items in the source collection.</typeparam>
     /// <param name="source">The sequence of items used to create the table rows.</param>
     /// <param name="options">The options that define metadata overrides and table creation behavior.</param>
-    /// <return>A table model containing columns generated from item metadata and rows generated from the source items.</return>
+    /// <returns>A table model containing columns generated from item metadata and rows generated from the source items.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
     public TableModel Build<T>(
         IEnumerable<T> source,
@@ -58,11 +59,11 @@ internal sealed class EnumerableTableModelBuilder(IPropertyMetadataProvider meta
     /// <param name="rowNumber">The number assigned to the created row.</param>
     /// <param name="properties">The metadata that defines which values are extracted and how each cell is created.</param>
     /// <param name="culture">The culture used when formatting cell values.</param>
-    /// <return>A table row containing the formatted cells for the specified item.</return>
+    /// <returns>A table row containing the formatted cells for the specified item.</returns>
     private static TableRow CreateRow<T>(
         T item,
         int rowNumber,
-        IReadOnlyList<Metadata.PropertyMetadata> properties,
+        IReadOnlyList<PropertyMetadata> properties,
         CultureInfo culture)
         where T : class
     {

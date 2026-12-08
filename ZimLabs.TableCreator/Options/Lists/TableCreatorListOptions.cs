@@ -3,7 +3,7 @@ using System.Text;
 
 using ZimLabs.TableCreator.Enums;
 
-namespace ZimLabs.TableCreator.Options;
+namespace ZimLabs.TableCreator.Options.Lists;
 
 /// <summary>
 /// Specifies configuration settings for generating a value list from an object.
@@ -14,12 +14,47 @@ namespace ZimLabs.TableCreator.Options;
 public sealed record TableCreatorListOptions
 {
     /// <summary>
-    /// Gets the default options used when creating value list output.
+    /// Creates a builder configured to generate bullet lists.
     /// </summary>
-    /// <remarks>
-    /// Provides a shared default configuration for list creation operations when no custom options are specified.
-    /// </remarks>
-    public static TableCreatorListOptions Default { get; } = new();
+    /// <returns>A builder initialized with the default bullet-list options.</returns>
+    public static BulletTableCreatorListOptionsBuilder ForBullet() => new();
+
+    /// <summary>
+    /// Creates a builder configured to generate numbered lists.
+    /// </summary>
+    /// <returns>A builder initialized with the default numbered-list options.</returns>
+    public static NumberTableCreatorListOptionsBuilder ForNumber() => new();
+
+    /// <summary>
+    /// Creates a bullet-list builder initialized with this options instance.
+    /// </summary>
+    /// <returns>A bullet-list builder initialized with these options.</returns>
+    public BulletTableCreatorListOptionsBuilder ToBulletBuilder() => new(this);
+
+    /// <summary>
+    /// Creates a numbered-list builder initialized with this options instance.
+    /// </summary>
+    /// <returns>A numbered-list builder initialized with these options.</returns>
+    public NumberTableCreatorListOptionsBuilder ToNumberBuilder() => new(this);
+    
+    /// <summary>
+    /// Gets the predefined options for generating bullet lists.
+    /// </summary>
+    /// <value>Options configured to use <see cref="Enums.ListType.Bullets"/>.</value>
+    public static TableCreatorListOptions Bullets { get; } = new()
+    {
+        ListType = ListType.Bullets
+    };
+
+    
+    /// <summary>
+    /// Gets the predefined options for generating numbered lists.
+    /// </summary>
+    /// <value>Options configured to use <see cref="ListType.Numbers"/>.</value>
+    public static TableCreatorListOptions Numbers { get; } = new()
+    {
+        ListType = ListType.Numbers
+    };
 
     /// <summary>
     /// Gets the style used for list item indicators in the generated list output.

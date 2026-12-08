@@ -1,7 +1,7 @@
 ﻿using ZimLabs.TableCreator.Internal.Metadata;
 using ZimLabs.TableCreator.Internal.Rendering;
 using ZimLabs.TableCreator.Internal.Sources;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Extensions;
 

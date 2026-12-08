@@ -1,6 +1,6 @@
 ﻿using ZimLabs.TableCreator.Enums;
 
-namespace ZimLabs.TableCreator.Options;
+namespace ZimLabs.TableCreator.Options.Table;
 
 /// <summary>
 /// Builds table creator options for CSV output.
@@ -11,8 +11,9 @@ public sealed class CsvTableCreatorOptionsBuilder : TableCreatorOptionsBuilder<C
     internal CsvTableCreatorOptionsBuilder() : base(TableCreatorOptions.Csv) { }
 
     /// <summary>
-    /// Builds table creator options for CSV output.
+    /// Initializes a new CSV options builder from the specified options.
     /// </summary>
+    /// <param name="options">The table creator options to initialize the builder from.</param>
     internal CsvTableCreatorOptionsBuilder(TableCreatorOptions options) : base(options with
     {
         OutputType = OutputType.Csv

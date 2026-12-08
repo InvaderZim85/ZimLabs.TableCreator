@@ -3,7 +3,7 @@
 using ZimLabs.TableCreator.Abstractions;
 using ZimLabs.TableCreator.Internal.Formatting;
 using ZimLabs.TableCreator.Internal.Models;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Internal.Rendering;
 

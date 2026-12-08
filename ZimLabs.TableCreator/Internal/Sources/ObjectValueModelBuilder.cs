@@ -2,9 +2,11 @@
 using System.Text;
 
 using ZimLabs.TableCreator.Abstractions;
+using ZimLabs.TableCreator.Enums;
 using ZimLabs.TableCreator.Internal.Formatting;
 using ZimLabs.TableCreator.Internal.Models;
-using ZimLabs.TableCreator.Options;
+using ZimLabs.TableCreator.Options.Lists;
+using ZimLabs.TableCreator.Options.Table;
 
 namespace ZimLabs.TableCreator.Internal.Sources;
 
@@ -50,7 +52,7 @@ internal sealed class ObjectValueModelBuilder(
         var count = 1;
         foreach (var property in properties)
         {
-            var indicator = options.ListType == Enums.ListType.Bullets
+            var indicator = options.ListType == ListType.Bullets
                 ? "-"
                 : $"{count++}.";
 
@@ -64,8 +66,13 @@ internal sealed class ObjectValueModelBuilder(
             builder
                 .Append(indicator)
                 .Append(' ')
-                .Append(property.DisplayName)
-                .Append('.', paddingLength)
+                .Append(property.DisplayName);
+                
+            // Add the alignment if specified
+            if (options.AlignProperties)
+                builder.Append('.', paddingLength);
+
+            builder
                 .Append(": ")
                 .AppendLine(formattedValue);
         }
@@ -95,8 +102,8 @@ internal sealed class ObjectValueModelBuilder(
 
         var columns = new[]
         {
-            new TableColumn("Key", "Key", Enums.TextAlign.Left),
-            new TableColumn("Value", "Value", Enums.TextAlign.Left)
+            new TableColumn("Key", "Key", TextAlign.Left),
+            new TableColumn("Value", "Value", TextAlign.Left)
         };
 
         var rows = properties
